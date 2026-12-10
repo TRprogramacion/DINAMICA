@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="Portico_Duhamel_IC284" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/Portico_Duhamel" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-std=c++17" />
+					<Add option="-g" />
+					<Add option="-Wall" />
+					<Add option="-Wextra" />
+					<Add directory="include" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/Portico_Duhamel" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-std=c++17" />
+					<Add option="-O2" />
+					<Add option="-Wall" />
+					<Add option="-Wextra" />
+					<Add directory="include" />
+				</Compiler>
+			</Target>
+			<Target title="PruebasUnitarias">
+				<Option output="bin/Tests/pruebas_portico" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Tests/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-std=c++17" />
+					<Add option="-O2" />
+					<Add option="-Wall" />
+					<Add option="-Wextra" />
+					<Add directory="include" />
+				</Compiler>
+			</Target>
+		</Build>
+		<Unit filename="include/Portico.h" />
+		<Unit filename="src/Portico.cpp" />
+		<Unit filename="src/main.cpp">
+			<Option target="Debug" />
+			<Option target="Release" />
+		</Unit>
+		<Unit filename="tests/pruebas_portico.cpp">
+			<Option target="PruebasUnitarias" />
+		</Unit>
+	</Project>
+</CodeBlocks_project_file>

@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PÓRTICO 1 NIVEL — INTEGRAL DE DUHAMEL | UNSCH Ingeniería Civil (IC-284)</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #d8e1ec;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #0c3554;
+    --accent: #0284c7;
+    --teal: #0f766e;
+    --rose: #e11d48;
+    --amber: #d97706;
+    --violet: #7c3aed;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --fail: #b91c1c;
+    --fail-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --canvas-bg: #ffffff;
+    --grid: #e2e8f0;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --shadow: 0 4px 20px rgba(12, 30, 56, 0.07);
+  }
+  body.dark {
+    --bg: #080f1d;
+    --surface: #101b2e;
+    --surface-alt: #16243b;
+    --border: #243652;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --accent: #38bdf8;
+    --teal: #2dd4bf;
+    --rose: #fb7185;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --fail: #f87171;
+    --fail-bg: #450a0a;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+    --canvas-bg: #0c1526;
+    --grid: #1e2d45;
+    --code-bg: #060b14;
+    --code-text: #cbd5e1;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    line-height: 1.45;
+    transition: background .2s, color .2s;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #071e33 0%, #0f446b 55%, #0e6f68 100%);
+    color: #fff;
+    padding: 18px 24px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 28px rgba(7, 30, 51, 0.28);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-brand { display: flex; flex-direction: column; gap: 4px; }
+  .hero h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .3px; }
+  .hero p { margin: 0; font-size: 12.5px; opacity: 0.92; }
+  .hero-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .hero-pill {
+    font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26); color: #fff;
+  }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn-hero {
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-hero:hover { background: rgba(255,255,255,0.25); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+  .tab-btn.active { background: #0284c7; color: #fff; box-shadow: 0 3px 10px rgba(2,132,199,.32); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* GRIDS & CARDS */
+  .layout { display: grid; grid-template-columns: 350px 1fr; gap: 15px; align-items: start; }
+  .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+  .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 1080px) {
+    .layout, .grid-2, .grid-eq { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    body { padding: 10px; }
+    .kpi-row { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .card:last-child { margin-bottom: 0; }
+  .card-head {
+    padding: 11px 15px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-head h2, .card-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .card-body { padding: 14px 15px; }
+
+  /* KPI CARDS */
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--accent);
+  }
+  .kpi.teal { border-left-color: var(--teal); }
+  .kpi.rose { border-left-color: var(--rose); }
+  .kpi.amber { border-left-color: var(--amber); }
+  .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-info { background: rgba(2,132,199,0.14); color: var(--accent); }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .field input, .field select {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus, .field select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+  .sec-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+    color: var(--accent); margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px dashed var(--border);
+  }
+  .sec-title:first-child { margin-top: 0; }
+
+  /* TRAMOS */
+  .tramo-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 8px; }
+  .tramo-row {
+    display: grid; grid-template-columns: 58px 58px 1fr 28px; gap: 5px; align-items: center;
+    background: var(--surface-alt); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .tramo-row input {
+    padding: 5px 6px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 12px; width: 100%;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .btn-icon {
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--rose); font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-icon:hover { background: var(--fail-bg); }
+
+  /* BUTTONS */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: #0284c7; color: #fff; border-color: #0284c7;
+  }
+  .btn-primary:hover { background: #0369a1; color: #fff; }
+  .btn-teal {
+    background: #0f766e; color: #fff; border-color: #0f766e;
+  }
+  .btn-teal:hover { background: #115e59; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .preset-chip {
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+    padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-chip.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+
+  /* ERROR BOX */
+  .err-box {
+    display: none; background: var(--fail-bg); color: var(--fail);
+    border: 1px solid var(--fail); border-radius: 8px; padding: 8px 10px;
+    font-size: 12px; font-weight: 600; margin-top: 8px;
+  }
+  .err-box.show { display: block; }
+
+  /* CANVAS CONTAINERS */
+  .canvas-box { position: relative; width: 100%; height: 320px; }
+  .canvas-box-sm { position: relative; width: 100%; height: 280px; }
+  canvas {
+    width: 100%; height: 100%; display: block;
+    background: var(--canvas-bg); border-radius: 8px; border: 1px solid var(--border);
+  }
+  .chart-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chart-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 4px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .chart-pill.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+
+  .tooltip-bar {
+    margin-top: 8px; padding: 7px 11px; border-radius: 8px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    font-size: 11.5px; font-family: 'Consolas', 'Courier New', monospace;
+    color: var(--text); display: flex; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* PLAYER CONTROLS */
+  .player-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+  }
+  .player-bar input[type="range"] { flex: 1; min-width: 120px; accent-color: #0284c7; }
+
+  /* TABLES */
+  .tbl-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; border: 1px solid var(--border); border-radius: 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--primary); color: #fff;
+    padding: 8px 10px; text-align: right; font-weight: 700; white-space: nowrap;
+  }
+  body.dark thead th { background: #1e3a5f; }
+  thead th:first-child, thead th:nth-child(2) { text-align: left; }
+  tbody td {
+    padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap;
+  }
+  tbody td:first-child, tbody td:nth-child(2) { text-align: left; }
+  tbody tr:nth-child(even) { background: var(--surface-alt); }
+  tbody tr.row-jump { background: var(--warn-bg); font-weight: 700; }
+  tbody tr.row-peak { background: rgba(2,132,199,0.12); font-weight: 700; }
+
+  /* FORMULAS */
+  .formula-box {
+    background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--teal);
+    border-radius: 9px; padding: 11px 14px; margin-bottom: 10px;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 12.5px; overflow-x: auto;
+  }
+  .formula-box strong { color: var(--accent); font-family: 'Inter', sans-serif; display: block; margin-bottom: 4px; font-size: 12px; }
+
+  /* CODE VIEWER */
+  .code-pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 14px; border-radius: 9px; overflow-x: auto; max-height: 500px;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; line-height: 1.5; margin: 0;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 99;
+    background: #0c3554; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .22s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    .tabs, .hero-actions, .player-bar, .preset-bar { display: none !important; }
+    .tab-panel { display: block !important; page-break-after: always; }
+    body { background: #fff; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HERO HEADER -->
+  <header class="hero">
+    <div class="hero-brand">
+      <h1>ANÁLISIS DINÁMICO DE PÓRTICO 1 NIVEL — INTEGRAL DE DUHAMEL</h1>
+      <p>UNSCH — Ingeniería Civil | IC-284 Programación Digital · m·u''(t) + c·u'(t) + k·u(t) = F(t)</p>
+      <div class="hero-badges">
+        <span class="hero-pill">C++17 + HTML5 Offline</span>
+        <span class="hero-pill">Parser PPP Cap. 6</span>
+        <span class="hero-pill">Trapecio &amp; Simpson 1/3</span>
+        <span class="hero-pill">Saltos de Carga t⁻ / t⁺</span>
+        <span class="hero-pill">Control Norma E.030</span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-hero" id="btnExportCSVTop">Exportar CSV</button>
+      <button class="btn-hero" id="btnPrint">Imprimir / PDF</button>
+      <button class="btn-hero" id="btnTheme">Modo Oscuro</button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="sim">1. Simulador Dinámico &amp; Pórtico 2D</button>
+    <button class="tab-btn" data-tab="props">2. Propiedades, Fórmulas &amp; Trapecio vs Simpson</button>
+    <button class="tab-btn" data-tab="tabla">3. Tabla de Muestras &amp; CSV</button>
+    <button class="tab-btn" data-tab="code">4. Arquitectura C++17 &amp; Pruebas (11/11)</button>
+  </nav>
+
+  <!-- ==================== TAB 1: SIMULADOR ==================== -->
+  <section class="tab-panel active" id="tab-sim">
+    <div class="layout">
+      <!-- PANEL DE CONTROL -->
+      <aside class="card">
+        <div class="card-head">
+          <h2>Parámetros del Pórtico</h2>
+          <span class="badge badge-info">SI (N, m, kg, s)</span>
+        </div>
+        <div class="card-body">
+          <div class="sec-title">Casos Predefinidos (Presets)</div>
+          <div class="preset-bar" id="presetBar">
+            <button class="preset-chip active" data-preset="pulso">Pulso Rect.</button>
+            <button class="preset-chip" data-preset="triangular">Impacto Triang.</button>
+            <button class="preset-chip" data-preset="armonica">Armónica</button>
+            <button class="preset-chip" data-preset="compuesta">3 Tramos</button>
+            <button class="preset-chip" data-preset="libre">Libre (u₀, v₀)</button>
+          </div>
+
+          <div class="sec-title">Geometría, Material y Masa</div>
+          <div class="form-grid">
+            <div class="field"><label for="inH">Altura h [m]</label><input id="inH" type="number" step="0.1" value="3.5"></div>
+            <div class="field"><label for="inM">Masa m [kg]</label><input id="inM" type="number" step="500" value="25000"></div>
+            <div class="field"><label for="inB">Ancho col. b [m]</label><input id="inB" type="number" step="0.05" value="0.35"></div>
+            <div class="field"><label for="inD">Peralte col. d [m]</label><input id="inD" type="number" step="0.05" value="0.45"></div>
+            <div class="field"><label for="inE">Módulo E [GPa]</label><input id="inE" type="number" step="0.5" value="24"></div>
+            <div class="field"><label for="inZeta">Amortig. ζ (0–0.99)</label><input id="inZeta" type="number" step="0.01" min="0" max="0.99" value="0.05"></div>
+          </div>
+
+          <div class="sec-title">Condiciones Iniciales</div>
+          <div class="form-grid">
+            <div class="field"><label for="inU0">Desplaz. u₀ [m]</label><input id="inU0" type="number" step="0.005" value="0"></div>
+            <div class="field"><label for="inV0">Velocidad v₀ [m/s]</label><input id="inV0" type="number" step="0.05" value="0"></div>
+          </div>
+
+          <div class="sec-title">Carga por Tramos F(t) [N] — Parser PPP Cap. 6</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+            Soporta: <code>t, pi, e, +, -, *, /, ^, sin, cos, tan, exp, ln, sqrt, abs</code>
+          </div>
+          <div style="display:grid;grid-template-columns:58px 58px 1fr 28px;gap:5px;font-size:10.5px;font-weight:700;color:var(--muted);padding:0 6px 3px;">
+            <span>t_ini</span><span>t_fin</span><span>Expresión F(t)</span><span></span>
+          </div>
+          <div class="tramo-list" id="tramoList"></div>
+          <button class="btn btn-sm" id="btnAddTramo" style="width:100%;margin-bottom:6px;">+ Agregar Tramo</button>
+
+          <div class="sec-title">Integración Numérica de Duhamel</div>
+          <div class="form-grid">
+            <div class="field"><label for="inTf">Tiempo final t_f [s]</label><input id="inTf" type="number" step="0.5" value="3.0"></div>
+            <div class="field"><label for="inDt">Paso Δt [s]</label><input id="inDt" type="number" step="0.001" value="0.005"></div>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label for="inMetodo">Método de Cuadratura</label>
+            <select id="inMetodo">
+              <option value="Simpson" selected>Simpson 1/3 (Orden O(Δt⁴))</option>
+              <option value="Trapecio">Trapecio Compuesto (Orden O(Δt²))</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" id="btnCalcular" style="width:100%;margin-top:12px;padding:10px;">
+            Calcular Respuesta Dinámica
+          </button>
+          <div class="err-box" id="errBox"></div>
+        </div>
+      </aside>
+
+      <!-- RESULTADOS VISUALES -->
+      <div>
+        <!-- KPI CARDS -->
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-label">Desplazamiento Máximo |u|</div>
+            <div class="kpi-val" id="kpiU">—</div>
+            <div class="kpi-sub" id="kpiUSub">—</div>
+          </div>
+          <div class="kpi teal">
+            <div class="kpi-label">Velocidad Máxima |v|</div>
+            <div class="kpi-val" id="kpiV">—</div>
+            <div class="kpi-sub" id="kpiVSub">—</div>
+          </div>
+          <div class="kpi rose">
+            <div class="kpi-label">Aceleración Máxima |a|</div>
+            <div class="kpi-val" id="kpiA">—</div>
+            <div class="kpi-sub" id="kpiASub">—</div>
+          </div>
+          <div class="kpi amber">
+            <div class="kpi-label">Deriva Máxima |u/h|</div>
+            <div class="kpi-val" id="kpiD">—</div>
+            <div class="kpi-sub" id="kpiDSub">—</div>
+          </div>
+        </div>
+
+        <!-- GRAFICA PRINCIPAL + ANIMACION PORTICO -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 id="chartTitle">Respuesta Temporal u(t)</h2>
+              <div class="chart-pills" id="chartPills">
+                <button class="chart-pill active" data-chart="u">u(t)</button>
+                <button class="chart-pill" data-chart="v">v(t)</button>
+                <button class="chart-pill" data-chart="a">a(t)</button>
+                <button class="chart-pill" data-chart="F">F(t)</button>
+                <button class="chart-pill" data-chart="deriva">Deriva</button>
+                <button class="chart-pill" data-chart="fase">Fase (v-u)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="canvas-box">
+                <canvas id="mainChart"></canvas>
+              </div>
+              <div class="tooltip-bar" id="chartTooltip">
+                <span>Pase el cursor sobre la gráfica para inspeccionar valores exactos (t, F, u, v, a, deriva).</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Pórtico 2D Animado (Viga Rígida)</h2>
+              <span class="badge badge-info" id="animTimeBadge">t = 0.000 s</span>
+            </div>
+            <div class="card-body">
+              <div class="canvas-box">
+                <canvas id="frameCanvas"></canvas>
+              </div>
+              <div class="player-bar">
+                <button class="btn btn-primary btn-sm" id="btnPlay">Pausar</button>
+                <button class="btn btn-sm" id="btnResetAnim">Inicio</button>
+                <select id="selSpeed" style="padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11.5px;font-weight:700;">
+                  <option value="0.2">0.2×</option>
+                  <option value="0.5" selected>0.5×</option>
+                  <option value="1.0">1.0×</option>
+                </select>
+                <input type="range" id="timeSlider" min="0" max="100" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRAFICAS SECUNDARIAS SIMULTANEAS -->
+        <div class="grid-eq">
+          <div class="card">
+            <div class="card-head"><h3>Excitación F(t) y Saltos de Carga</h3></div>
+            <div class="card-body">
+              <div class="canvas-box-sm"><canvas id="forceChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Aceleración Total a(t) [m/s²]</h3></div>
+            <div class="card-body">
+              <div class="canvas-box-sm"><canvas id="accelChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PROPIEDADES Y FORMULAS ==================== -->
+  <section class="tab-panel" id="tab-props">
+    <div class="grid-eq">
+      <div class="card">
+        <div class="card-head">
+          <h2>Propiedades Dinámicas (PropiedadesDinamicas)</h2>
+          <span class="badge badge-ok">2 Columnas Empotradas</span>
+        </div>
+        <div class="card-body">
+          <div class="tbl-wrap" style="max-height:520px;">
+            <table>
+              <thead>
+                <tr><th>Propiedad</th><th>Fórmula</th><th>Valor</th><th>Unidad</th></tr>
+              </thead>
+              <tbody id="propsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Ecuaciones de Movimiento e Integral de Duhamel</h2>
+        </div>
+        <div class="card-body" id="formulasContainer"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Comparador Numérico: Trapecio vs Simpson 1/3</h2>
+        <span class="badge badge-info">Evaluación simultánea con la malla actual</span>
+      </div>
+      <div class="card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Magnitud Extrema</th>
+                <th>Trapecio Compuesto O(Δt²)</th>
+                <th>Simpson 1/3 O(Δt⁴)</th>
+                <th>Diferencia Absoluta</th>
+                <th>Diferencia Relativa (%)</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: TABLA DE RESULTADOS ==================== -->
+  <section class="tab-panel" id="tab-tabla">
+    <div class="card">
+      <div class="card-head">
+        <h2>Tabla Completa de Muestras (std::vector&lt;Muestra&gt;)</h2>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+          <select id="selTableFilter" style="padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;">
+            <option value="all">Todas las muestras</option>
+            <option value="jumps">Solo saltos de carga (t⁻ / t⁺)</option>
+            <option value="every5">Cada 5 muestras (+ saltos y picos)</option>
+          </select>
+          <button class="btn btn-teal btn-sm" id="btnDownloadCSV">Descargar CSV</button>
+          <button class="btn btn-sm" id="btnCopyCSV">Copiar CSV</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="tableStats">—</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>t [s]</th>
+                <th>Lím.</th>
+                <th>F(t) [N]</th>
+                <th>u_h [m]</th>
+                <th>u_f [m]</th>
+                <th>u [m]</th>
+                <th>v_h [m/s]</th>
+                <th>v_f [m/s]</th>
+                <th>v [m/s]</th>
+                <th>a [m/s²]</th>
+                <th>Deriva u/h</th>
+              </tr>
+            </thead>
+            <tbody id="samplesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: ARQUITECTURA C++17 ==================== -->
+  <section class="tab-panel" id="tab-code">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Código Fuente ISO C++17 del Proyecto</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="chart-pill active" data-code="h">Portico.h</button>
+            <button class="chart-pill" data-code="parser">Analizador (PPP Cap. 6)</button>
+            <button class="chart-pill" data-code="solver">Solver Duhamel</button>
+            <button class="btn btn-sm" id="btnCopyCode">Copiar</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <pre class="code-pre" id="codeViewer"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Verificación Automatizada C++17 (GCC 12.2)</h2>
+          <span class="badge badge-ok">11 / 11 PRUEBAS OK</span>
+        </div>
+        <div class="card-body">
+          <div class="formula-box">
+            <strong>Gramática EBNF del Intérprete (Stroustrup PPP 2.ª ed., Cap. 6)</strong>
+            expresion = termino { (+|-) termino }<br>
+            termino &nbsp;&nbsp;= unario { (*|/) unario }<br>
+            unario &nbsp;&nbsp;&nbsp;= (+|-) unario | potencia<br>
+            potencia &nbsp;= primario [ ^ unario ] &nbsp;(asociación derecha)<br>
+            primario &nbsp;= numero | t | pi | e | (expresion) | funcion(expresion)
+          </div>
+          <div class="tbl-wrap" style="max-height:360px;">
+            <table>
+              <thead>
+                <tr><th>Prueba Unitaria</th><th>Criterio</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Precedencia de operadores</td><td>2 + 3 * 4 ^ 2 = 50</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Asociatividad derecha ^</td><td>2 ^ 3 ^ 2 = 512</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Funciones sin, exp, pi</td><td>Error &lt; 10⁻⁹</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Inercia I = b·d³/12</td><td>Error &lt; 10⁻¹⁴</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Rigidez k = 24EI/h³</td><td>2 columnas empotradas</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Exactitud Simpson u(t)</td><td>vs analítica &lt; 10⁻⁹ m</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Exactitud Simpson v(t)</td><td>vs analítica &lt; 10⁻⁸ m/s</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Detección salto t = 0.4 s</td><td>Registra t⁻ y t⁺</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Salto aceleración Δa</td><td>Δa = ΔF / m exacto</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Condición inicial u(0)</td><td>u(0) = u₀ = 0.02 m</td><td><span class="badge badge-ok">OK</span></td></tr>
+                <tr><td>Condición inicial v(0)</td><td>v(0) = v₀ = 0.15 m/s</td><td><span class="badge badge-ok">OK</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PI = 3.14159265358979323846;
+  const EPS = 1e-12;
+
+  // ============================================================
+  // 1. PARSER MATEMATICO — DESCENSO RECURSIVO (PPP 2a ed. Cap. 6)
+  // ============================================================
+  function finito(x, ctx) {
+    if (!Number.isFinite(x)) throw new Error('Resultado no finito: ' + ctx);
+    return x;
+  }
+
+  function compilarExpresion(texto) {
+    const s = String(texto).trim();
+    if (!s) throw new Error('Expresión vacía.');
+    let pos = 0;
+    let profundidad = 0;
+
+    function espacios() {
+      while (pos < s.length && /\s/.test(s[pos])) pos++;
+    }
+    function tomar(c) {
+      espacios();
+      if (pos < s.length && s[pos] === c) { pos++; return true; }
+      return false;
+    }
+    function exigir(c) {
+      if (!tomar(c)) fallo("Se esperaba '" + c + "'.");
+    }
+    function fallo(msg) {
+      throw new Error('Ecuación, pos. ' + (pos + 1) + ': ' + msg);
+    }
+
+    function expresion() {
+      let a = termino();
+      while (true) {
+        if (tomar('+')) {
+          const b = termino();
+          const prev = a;
+          a = (t) => finito(prev(t) + b(t), 'suma');
+        } else if (tomar('-')) {
+          const b = termino();
+          const prev = a;
+          a = (t) => finito(prev(t) - b(t), 'resta');
+        } else return a;
+      }
+    }
+
+    function termino() {
+      let a = unario();
+      while (true) {
+        if (tomar('*')) {
+          const b = unario();
+          const prev = a;
+          a = (t) => finito(prev(t) * b(t), 'producto');
+        } else if (tomar('/')) {
+          const b = unario();
+          const prev = a;
+          a = (t) => {
+            const div = b(t);
+            if (div === 0) throw new Error('División entre cero.');
+            return finito(prev(t) / div, 'división');
+          };
+        } else return a;
+      }
+    }
+
+    function unario() {
+      if (++profundidad > 80) fallo('Expresión demasiado anidada.');
+      let a;
+      if (tomar('+')) a = unario();
+      else if (tomar('-')) {
+        const b = unario();
+        a = (t) => -b(t);
+      } else a = potencia();
+      profundidad--;
+      return a;
+    }
+
+    function potencia() {
+      const a = primario();
+      if (tomar('^')) {
+        const b = unario();
+        return (t) => finito(Math.pow(a(t), b(t)), 'potencia');
+      }
+      return a;
+    }
+
+    function primario() {
+      espacios();
+      if (pos >= s.length) fallo('Final inesperado.');
+      if (tomar('(')) {
+        const f = expresion();
+        exigir(')');
+        return f;
+      }
+      const rest = s.slice(pos);
+      const numMatch = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+      if (numMatch) {
+        const val = parseFloat(numMatch[0]);
+        if (!Number.isFinite(val)) fallo('Número inválido.');
+        pos += numMatch[0].length;
+        return () => val;
+      }
+      const idMatch = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+      if (idMatch) {
+        const id = idMatch[0];
+        const low = id.toLowerCase();
+        pos += id.length;
+        if (tomar('(')) {
+          const arg = expresion();
+          exigir(')');
+          const funcs = {
+            sin: Math.sin, sen: Math.sin, cos: Math.cos, tan: Math.tan,
+            asin: Math.asin, acos: Math.acos, atan: Math.atan,
+            sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+            exp: Math.exp, ln: Math.log, log: Math.log, log10: Math.log10,
+            sqrt: Math.sqrt, abs: Math.abs, fabs: Math.abs
+          };
+          if (!funcs[low]) fallo("Función desconocida '" + id + "'.");
+          const fn = funcs[low];
+          return (t) => finito(fn(arg(t)), low);
+        }
+        if (low === 't') return (t) => t;
+        if (low === 'pi') return () => PI;
+        if (low === 'e') return () => Math.E;
+        fallo("Identificador desconocido '" + id + "'.");
+      }
+      fallo("Carácter inesperado '" + s[pos] + "'.");
+    }
+
+    const fn = expresion();
+    espacios();
+    if (pos < s.length) fallo("Carácter sobrante '" + s[pos] + "'.");
+    return fn;
+  }
+
+  // ============================================================
+  // 2. MOTOR ESTRUCTURAL Y SOLVER DUHAMEL (1-A-1 CON Portico.cpp)
+  // ============================================================
+  function calcularPropiedades(p) {
+    if (p.h <= 0 || p.b <= 0 || p.d <= 0 || p.E <= 0 || p.m <= 0) {
+      throw new Error('Geometría (h, b, d), módulo E y masa m deben ser positivos.');
+    }
+    if (p.zeta < 0 || p.zeta >= 1) {
+      throw new Error('La razón de amortiguamiento ζ debe estar en [0, 1).');
+    }
+    const I = (p.b * Math.pow(p.d, 3)) / 12.0;
+    const k = (24.0 * p.E * I) / Math.pow(p.h, 3);
+    const wn = Math.sqrt(k / p.m);
+    const fn = wn / (2 * PI);
+    const Tn = (2 * PI) / wn;
+    const ccr = 2 * p.m * wn;
+    const c = p.zeta * ccr;
+    const lambda = p.zeta * wn;
+    const wd = wn * Math.sqrt(1 - p.zeta * p.zeta);
+    const fd = wd / (2 * PI);
+    const Td = (2 * PI) / wd;
+    const delta = (2 * PI * p.zeta) / Math.sqrt(1 - p.zeta * p.zeta);
+    return { I, k, wn, fn, Tn, ccr, c, lambda, wd, fd, Td, delta };
+  }
+
+  function validarCarga(tramos) {
+    for (let i = 0; i < tramos.length; i++) {
+      if (tramos[i].inicio < -EPS) throw new Error('El inicio de cada tramo debe ser >= 0.');
+      if (tramos[i].fin <= tramos[i].inicio + EPS) throw new Error('En cada tramo debe cumplirse t_ini < t_fin.');
+      if (i > 0 && tramos[i].inicio < tramos[i - 1].fin - EPS) {
+        throw new Error('Los tramos deben estar ordenados sin solapamiento.');
+      }
+    }
+  }
+
+  function evaluarFuerzaEn(tramos, t, izquierda) {
+    for (const tr of tramos) {
+      if (izquierda) {
+        if (t > tr.inicio + EPS && t <= tr.fin + EPS) return tr.fn(t);
+      } else {
+        if (t >= tr.inicio - EPS && t < tr.fin - EPS) return tr.fn(t);
+      }
+    }
+    if (izquierda) {
+      for (const tr of tramos) {
+        if (Math.abs(t - tr.fin) <= EPS) return tr.fn(t);
+      }
+    }
+    return 0.0;
+  }
+
+  function resolverDuhamel(p, d, tramos, conf) {
+    if (conf.tf <= 0 || conf.dt <= 0) throw new Error('t_f y Δt deben ser positivos.');
+    if (conf.tf / conf.dt > 12000) throw new Error('Demasiados pasos (>12000). Aumente Δt o reduzca t_f.');
+    validarCarga(tramos);
+
+    const tiempos = [];
+    const nPasos = Math.ceil(conf.tf / conf.dt);
+    for (let i = 0; i <= nPasos; i++) tiempos.push(Math.min(i * conf.dt, conf.tf));
+    for (const tr of tramos) {
+      if (tr.inicio >= 0 && tr.inicio <= conf.tf) tiempos.push(tr.inicio);
+      if (tr.fin >= 0 && tr.fin <= conf.tf) tiempos.push(tr.fin);
+    }
+    tiempos.sort((a, b) => a - b);
+    const malla = [];
+    for (const t of tiempos) {
+      if (malla.length === 0 || Math.abs(t - malla[malla.length - 1]) > 1e-9) malla.push(t);
+    }
+
+    const res = {
+      datos: [],
+      uMax: { valor: 0, t: 0, izquierda: false },
+      vMax: { valor: 0, t: 0, izquierda: false },
+      aMax: { valor: 0, t: 0, izquierda: false },
+      derivaMax: { valor: 0, t: 0, izquierda: false }
+    };
+
+    function construir(t, F, A, B, izq) {
+      const dec = Math.exp(-d.lambda * t);
+      const cs = Math.cos(d.wd * t);
+      const sn = Math.sin(d.wd * t);
+      const uh = dec * (p.u0 * cs + ((p.v0 + d.lambda * p.u0) / d.wd) * sn);
+      const vh = dec * (p.v0 * cs - ((d.lambda * p.v0 + d.wn * d.wn * p.u0) / d.wd) * sn);
+      const uf = (A * sn - B * cs) / (p.m * d.wd);
+      const vf = (A * cs + B * sn) / p.m - d.lambda * uf;
+      const u = uh + uf;
+      const v = vh + vf;
+      const a = (F - d.c * v - d.k * u) / p.m;
+      const deriva = u / p.h;
+      return { t, F, uh, uf, u, vh, vf, v, a, deriva, izquierda: izq };
+    }
+
+    function updPeak(m) {
+      if (Math.abs(m.u) > Math.abs(res.uMax.valor)) res.uMax = { valor: m.u, t: m.t, izquierda: m.izquierda };
+      if (Math.abs(m.v) > Math.abs(res.vMax.valor)) res.vMax = { valor: m.v, t: m.t, izquierda: m.izquierda };
+      if (Math.abs(m.a) > Math.abs(res.aMax.valor)) res.aMax = { valor: m.a, t: m.t, izquierda: m.izquierda };
+      if (Math.abs(m.deriva) > Math.abs(res.derivaMax.valor)) res.derivaMax = { valor: m.deriva, t: m.t, izquierda: m.izquierda };
+    }
+
+    let A = 0, B = 0;
+    const F0 = evaluarFuerzaEn(tramos, 0, false);
+    const m0 = construir(0, F0, A, B, false);
+    res.datos.push(m0);
+    updPeak(m0);
+
+    for (let i = 0; i + 1 < malla.length; i++) {
+      const t0 = malla[i], t1 = malla[i + 1], h = t1 - t0;
+      const eFull = Math.exp(-d.lambda * h);
+      const Fa = evaluarFuerzaEn(tramos, t0, false);
+      const Fb = evaluarFuerzaEn(tramos, t1, true);
+
+      const gA0 = Fa * eFull * Math.cos(d.wd * t0);
+      const gB0 = Fa * eFull * Math.sin(d.wd * t0);
+      const gA1 = Fb * Math.cos(d.wd * t1);
+      const gB1 = Fb * Math.sin(d.wd * t1);
+
+      let dA = 0, dB = 0;
+      if (conf.metodo === 'Trapecio') {
+        dA = 0.5 * h * (gA0 + gA1);
+        dB = 0.5 * h * (gB0 + gB1);
+      } else {
+        const tm = 0.5 * (t0 + t1);
+        const eHalf = Math.exp(-d.lambda * 0.5 * h);
+        const Fm = evaluarFuerzaEn(tramos, tm, false);
+        const gAm = Fm * eHalf * Math.cos(d.wd * tm);
+        const gBm = Fm * eHalf * Math.sin(d.wd * tm);
+        dA = (h / 6) * (gA0 + 4 * gAm + gA1);
+        dB = (h / 6) * (gB0 + 4 * gBm + gB1);
+      }
+
+      A = eFull * A + dA;
+      B = eFull * B + dB;
+
+      const Fright = (i + 2 < malla.length) ? evaluarFuerzaEn(tramos, t1, false) : Fb;
+      const haySalto = (i + 2 < malla.length) && Math.abs(Fright - Fb) > 1e-9;
+
+      if (haySalto) {
+        const mIzq = construir(t1, Fb, A, B, true);
+        res.datos.push(mIzq);
+        updPeak(mIzq);
+        const mDer = construir(t1, Fright, A, B, false);
+        res.datos.push(mDer);
+        updPeak(mDer);
+      } else {
+        const m = construir(t1, Fb, A, B, false);
+        res.datos.push(m);
+        updPeak(m);
+      }
+    }
+    return res;
+  }
+
+  // ============================================================
+  // 3. PRESETS ESTRUCTURALES Y ESTADO GLOBAL
+  // ============================================================
+  const PRESETS = {
+    pulso: {
+      h: 3.5, b: 0.35, d: 0.45, E: 24, m: 25000, zeta: 0.05, u0: 0, v0: 0, tf: 3.0, dt: 0.005, metodo: 'Simpson',
+      tramos: [
+        { inicio: 0, fin: 0.4, texto: '50000' },
+        { inicio: 0.4, fin: 3.0, texto: '0' }
+      ]
+    },
+    triangular: {
+      h: 3.5, b: 0.35, d: 0.45, E: 24, m: 25000, zeta: 0.05, u0: 0, v0: 0, tf: 2.5, dt: 0.005, metodo: 'Simpson',
+      tramos: [
+        { inicio: 0, fin: 0.5, texto: '80000 * (1 - t / 0.5)' },
+        { inicio: 0.5, fin: 2.5, texto: '0' }
+      ]
+    },
+    armonica: {
+      h: 4.0, b: 0.35, d: 0.40, E: 24, m: 30000, zeta: 0.04, u0: 0, v0: 0, tf: 3.0, dt: 0.005, metodo: 'Simpson',
+      tramos: [
+        { inicio: 0, fin: 3.0, texto: '30000 * sin(2 * pi * 3.5 * t)' }
+      ]
+    },
+    compuesta: {
+      h: 3.5, b: 0.35, d: 0.45, E: 24, m: 25000, zeta: 0.05, u0: 0, v0: 0, tf: 3.0, dt: 0.005, metodo: 'Simpson',
+      tramos: [
+        { inicio: 0, fin: 0.3, texto: '45000 * (t / 0.3)' },
+        { inicio: 0.3, fin: 0.8, texto: '45000' },
+        { inicio: 0.8, fin: 3.0, texto: '45000 * exp(-4 * (t - 0.8))' }
+      ]
+    },
+    libre: {
+      h: 3.5, b: 0.35, d: 0.45, E: 24, m: 25000, zeta: 0.05, u0: 0.02, v0: 0.15, tf: 2.5, dt: 0.005, metodo: 'Simpson',
+      tramos: [
+        { inicio: 0, fin: 2.5, texto: '0' }
+      ]
+    }
+  };
+
+  const state = {
+    params: null,
+    props: null,
+    tramosRaw: [],
+    conf: null,
+    res: null,
+    resAlt: null,
+    activeChart: 'u',
+    animIdx: 0,
+    playing: true,
+    speed: 0.5,
+    rafId: null,
+    lastTs: 0,
+    hoverIdx: -1
+  };
+
+  // ============================================================
+  // 4. UTILIDADES UI
+  // ============================================================
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function fmt(x, dec = 4) {
+    if (!Number.isFinite(x)) return '—';
+    const ax = Math.abs(x);
+    if (ax !== 0 && (ax < 1e-3 || ax >= 1e6)) return x.toExponential(3);
+    return x.toFixed(dec);
+  }
+
+  function renderTramosUI(list) {
+    const container = $('tramoList');
+    container.innerHTML = '';
+    list.forEach((tr, idx) => {
+      const row = document.createElement('div');
+      row.className = 'tramo-row';
+      row.innerHTML = `
+        <input type="number" step="0.05" class="tr-ini" value="${tr.inicio}" aria-label="Inicio tramo ${idx + 1}">
+        <input type="number" step="0.05" class="tr-fin" value="${tr.fin}" aria-label="Fin tramo ${idx + 1}">
+        <input type="text" class="tr-expr" value="${tr.texto.replace(/"/g, '&quot;')}" aria-label="Expresión tramo ${idx + 1}">
+        <button class="btn-icon" title="Eliminar tramo" type="button">&times;</button>
+      `;
+      row.querySelector('.btn-icon').addEventListener('click', () => {
+        row.remove();
+        recalcular();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function leerTramosUI() {
+    const rows = Array.from(document.querySelectorAll('#tramoList .tramo-row'));
+    return rows.map((row) => ({
+      inicio: parseFloat(row.querySelector('.tr-ini').value),
+      fin: parseFloat(row.querySelector('.tr-fin').value),
+      texto: row.querySelector('.tr-expr').value.trim()
+    }));
+  }
+
+  function cargarPreset(key) {
+    const pr = PRESETS[key];
+    if (!pr) return;
+    $('inH').value = pr.h;
+    $('inB').value = pr.b;
+    $('inD').value = pr.d;
+    $('inE').value = pr.E;
+    $('inM').value = pr.m;
+    $('inZeta').value = pr.zeta;
+    $('inU0').value = pr.u0;
+    $('inV0').value = pr.v0;
+    $('inTf').value = pr.tf;
+    $('inDt').value = pr.dt;
+    $('inMetodo').value = pr.metodo;
+    renderTramosUI(pr.tramos);
+    document.querySelectorAll('.preset-chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.preset === key);
+    });
+    recalcular();
+  }
+
+  // ============================================================
+  // 5. RECALCULO INTEGRAL
+  // ============================================================
+  function recalcular() {
+    const errBox = $('errBox');
+    errBox.classList.remove('show');
+    try {
+      const p = {
+        h: parseFloat($('inH').value),
+        b: parseFloat($('inB').value),
+        d: parseFloat($('inD').value),
+        E: parseFloat($('inE').value) * 1e9,
+        m: parseFloat($('inM').value),
+        zeta: parseFloat($('inZeta').value),
+        u0: parseFloat($('inU0').value),
+        v0: parseFloat($('inV0').value)
+      };
+      const conf = {
+        tf: parseFloat($('inTf').value),
+        dt: parseFloat($('inDt').value),
+        metodo: $('inMetodo').value
+      };
+      const rawTramos = leerTramosUI();
+      const tramos = rawTramos.map((tr) => ({
+        inicio: tr.inicio,
+        fin: tr.fin,
+        texto: tr.texto,
+        fn: compilarExpresion(tr.texto)
+      }));
+
+      const props = calcularPropiedades(p);
+      const res = resolverDuhamel(p, props, tramos, conf);
+      const altConf = { ...conf, metodo: conf.metodo === 'Simpson' ? 'Trapecio' : 'Simpson' };
+      const resAlt = resolverDuhamel(p, props, tramos, altConf);
+
+      state.params = p;
+      state.props = props;
+      state.tramosRaw = rawTramos;
+      state.conf = conf;
+      state.res = res;
+      state.resAlt = resAlt;
+      state.animIdx = 0;
+      state.hoverIdx = -1;
+
+      const slider = $('timeSlider');
+      slider.max = String(Math.max(0, res.datos.length - 1));
+      slider.value = '0';
+
+      actualizarKPIs();
+      actualizarPropsYFormulas();
+      actualizarTabla();
+      dibujarTodasGraficas();
+      dibujarPortico();
+    } catch (err) {
+      errBox.textContent = 'Error: ' + err.message;
+      errBox.classList.add('show');
+    }
+  }
+
+  function actualizarKPIs() {
+    const r = state.res;
+    const lim = (b) => b ? 't⁻' : 't⁺';
+    $('kpiU').textContent = (r.uMax.valor * 1000).toFixed(3) + ' mm';
+    $('kpiUSub').innerHTML = `<span>${fmt(r.uMax.valor, 6)} m en t = ${r.uMax.t.toFixed(3)} s</span><span class="badge badge-info">${lim(r.uMax.izquierda)}</span>`;
+
+    $('kpiV').textContent = fmt(r.vMax.valor, 4) + ' m/s';
+    $('kpiVSub').innerHTML = `<span>t = ${r.vMax.t.toFixed(3)} s</span><span class="badge badge-info">${lim(r.vMax.izquierda)}</span>`;
+
+    $('kpiA').textContent = fmt(r.aMax.valor, 4) + ' m/s²';
+    $('kpiASub').innerHTML = `<span>t = ${r.aMax.t.toFixed(3)} s (${(Math.abs(r.aMax.valor) / 9.81).toFixed(3)} g)</span><span class="badge badge-warn">${lim(r.aMax.izquierda)}</span>`;
+
+    const dAbs = Math.abs(r.derivaMax.valor);
+    const okCA = dAbs <= 0.007;
+    $('kpiD').textContent = (dAbs * 1000).toFixed(3) + ' ‰';
+    $('kpiDSub').innerHTML = `<span>${dAbs.toFixed(6)}</span><span class="badge ${okCA ? 'badge-ok' : 'badge-fail'}">${okCA ? 'CUMPLE E.030 (≤0.007)' : 'EXCEDE E.030 (>0.007)'}</span>`;
+  }
+
+  function actualizarPropsYFormulas() {
+    const p = state.params, d = state.props, conf = state.conf;
+    const rows = [
+      ['Inercia de columna (I)', 'b · d³ / 12', d.I.toExponential(6), 'm⁴'],
+      ['Rigidez lateral total (k)', '2 · (12 E I / h³)', fmt(d.k, 2), 'N/m'],
+      ['Frecuencia natural (ω_n)', '√(k / m)', d.wn.toFixed(6), 'rad/s'],
+      ['Frecuencia cíclica (f_n)', 'ω_n / (2π)', d.fn.toFixed(6), 'Hz'],
+      ['Periodo natural (T_n)', '2π / ω_n', d.Tn.toFixed(6), 's'],
+      ['Amortiguamiento crítico (c_cr)', '2 · m · ω_n', fmt(d.ccr, 2), 'N·s/m'],
+      ['Coef. amortiguamiento (c)', 'ζ · c_cr', fmt(d.c, 2), 'N·s/m'],
+      ['Constante de decaimiento (λ)', 'ζ · ω_n', d.lambda.toFixed(6), '1/s'],
+      ['Frec. amortiguada (ω_d)', 'ω_n · √(1 − ζ²)', d.wd.toFixed(6), 'rad/s'],
+      ['Frec. cíclica amort. (f_d)', 'ω_d / (2π)', d.fd.toFixed(6), 'Hz'],
+      ['Periodo amortiguado (T_d)', '2π / ω_d', d.Td.toFixed(6), 's'],
+      ['Decremento logarítmico (δ)', '2πζ / √(1 − ζ²)', d.delta.toFixed(6), '—']
+    ];
+    $('propsTableBody').innerHTML = rows.map(
+      (r) => `<tr><td><strong>${r[0]}</strong></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td>${r[3]}</td></tr>`
+    ).join('');
+
+    const tramosHtml = state.tramosRaw.map(
+      (tr, i) => `Tramo ${i + 1}: [${tr.inicio}, ${tr.fin}] s → F(t) = ${tr.texto}`
+    ).join('<br>') || 'Sin carga externa: F(t) = 0 (Vibración Libre)';
+
+    $('formulasContainer').innerHTML = `
+      <div class="formula-box">
+        <strong>1. Ecuación Diferencial de Movimiento</strong>
+        ${p.m.toFixed(1)}·u''(t) + ${d.c.toFixed(2)}·u'(t) + ${d.k.toFixed(2)}·u(t) = F(t)<br>
+        Condiciones iniciales: u(0) = ${p.u0} m, &nbsp; v(0) = ${p.v0} m/s
+      </div>
+      <div class="formula-box">
+        <strong>2. Respuesta Homogénea u_h(t) y v_h(t)</strong>
+        u_h(t) = e^(-${d.lambda.toFixed(4)}·t) · [ ${p.u0.toFixed(4)}·cos(${d.wd.toFixed(4)}·t) + ${((p.v0 + d.lambda * p.u0) / d.wd).toFixed(5)}·sin(${d.wd.toFixed(4)}·t) ]
+      </div>
+      <div class="formula-box">
+        <strong>3. Respuesta Forzada — Integral de Duhamel (Incremental sin Overflow)</strong>
+        u_f(t) = [1 / (m·ω_d)] · ( Ã(t)·sin(ω_d·t) − B̃(t)·cos(ω_d·t) )<br>
+        v_f(t) = (1 / m) · ( Ã(t)·cos(ω_d·t) + B̃(t)·sin(ω_d·t) ) − λ·u_f(t)<br>
+        a(t) &nbsp;&nbsp;= [ F(t) − c·v(t) − k·u(t) ] / m &nbsp;&nbsp;(registra t⁻ y t⁺ en cada salto)
+      </div>
+      <div class="formula-box">
+        <strong>4. Excitación por Tramos y Cuadratura (${conf.metodo}, Δt = ${conf.dt} s)</strong>
+        ${tramosHtml}
+      </div>
+    `;
+
+    // Comparador Trapecio vs Simpson
+    const rTrap = conf.metodo === 'Trapecio' ? state.res : state.resAlt;
+    const rSimp = conf.metodo === 'Simpson' ? state.res : state.resAlt;
+    const metrics = [
+      ['|u|_max [m]', Math.abs(rTrap.uMax.valor), Math.abs(rSimp.uMax.valor), 7],
+      ['|v|_max [m/s]', Math.abs(rTrap.vMax.valor), Math.abs(rSimp.vMax.valor), 6],
+      ['|a|_max [m/s²]', Math.abs(rTrap.aMax.valor), Math.abs(rSimp.aMax.valor), 6],
+      ['|deriva|_max', Math.abs(rTrap.derivaMax.valor), Math.abs(rSimp.derivaMax.valor), 7]
+    ];
+    $('compareTableBody').innerHTML = metrics.map(([lbl, vt, vs, dec]) => {
+      const diff = Math.abs(vt - vs);
+      const rel = vs > 1e-15 ? (diff / vs) * 100 : 0;
+      return `<tr><td><strong>${lbl}</strong></td><td>${vt.toFixed(dec)}</td><td>${vs.toFixed(dec)}</td><td>${diff.toExponential(3)}</td><td>${rel.toFixed(5)} %</td></tr>`;
+    }).join('');
+  }
+
+  function actualizarTabla() {
+    const r = state.res;
+    const filter = $('selTableFilter').value;
+    const rows = [];
+    r.datos.forEach((m, idx) => {
+      const isJump = m.izquierda || (idx > 0 && r.datos[idx - 1].izquierda);
+      const isPeak = (m.t === r.uMax.t && m.izquierda === r.uMax.izquierda) ||
+                     (m.t === r.aMax.t && m.izquierda === r.aMax.izquierda);
+      if (filter === 'jumps' && !isJump) return;
+      if (filter === 'every5' && idx % 5 !== 0 && !isJump && !isPeak && idx !== r.datos.length - 1) return;
+      rows.push({ m, isJump, isPeak });
+    });
+
+    $('tableStats').textContent = `Mostrando ${rows.length} de ${r.datos.length} muestras calculadas (Método: ${state.conf.metodo}, Δt = ${state.conf.dt} s).`;
+    const maxRender = 650;
+    const slice = rows.slice(0, maxRender);
+    $('samplesTableBody').innerHTML = slice.map(({ m, isJump, isPeak }) => {
+      const cls = isJump ? 'row-jump' : (isPeak ? 'row-peak' : '');
+      return `<tr class="${cls}">
+        <td>${m.t.toFixed(4)}</td>
+        <td><span class="badge ${m.izquierda ? 'badge-warn' : 'badge-info'}">${m.izquierda ? 't⁻' : 't⁺'}</span></td>
+        <td>${m.F.toFixed(1)}</td>
+        <td>${m.uh.toFixed(6)}</td>
+        <td>${m.uf.toFixed(6)}</td>
+        <td><strong>${m.u.toFixed(6)}</strong></td>
+        <td>${m.vh.toFixed(5)}</td>
+        <td>${m.vf.toFixed(5)}</td>
+        <td>${m.v.toFixed(5)}</td>
+        <td>${m.a.toFixed(4)}</td>
+        <td>${m.deriva.toFixed(6)}</td>
+      </tr>`;
+    }).join('') + (rows.length > maxRender ? `<tr><td colspan="11" style="text-align:center;color:var(--muted);">… ${rows.length - maxRender} filas adicionales incluidas al descargar CSV …</td></tr>` : '');
+  }
+
+  // ============================================================
+  // 6. GRAFICADOR CANVAS HiDPI (100% OFFLINE)
+  // ============================================================
+  function prepCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(rect.width));
+    const h = Math.max(180, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function themeColor(varName) {
+    return getComputedStyle(document.body).getPropertyValue(varName).trim();
+  }
+
+  function drawLinePlot(canvas, seriesList, xLabel, yLabel, opts = {}) {
+    const { ctx, w, h } = prepCanvas(canvas);
+    const bg = themeColor('--canvas-bg');
+    const grid = themeColor('--grid');
+    const muted = themeColor('--muted');
+    const text = themeColor('--text');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 58, r: 18, t: 22, b: 36 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    for (const s of seriesList) {
+      for (const pt of s.pts) {
+        if (pt.x < xMin) xMin = pt.x;
+        if (pt.x > xMax) xMax = pt.x;
+        if (pt.y < yMin) yMin = pt.y;
+        if (pt.y > yMax) yMax = pt.y;
+      }
+    }
+    if (opts.limitBand) {
+      yMin = Math.min(yMin, -opts.limitBand * 1.15);
+      yMax = Math.max(yMax, opts.limitBand * 1.15);
+    }
+    if (!Number.isFinite(xMin) || xMax === xMin) { xMin = 0; xMax = 1; }
+    if (!Number.isFinite(yMin) || Math.abs(yMax - yMin) < 1e-12) { yMin -= 1; yMax += 1; }
+    else {
+      const margin = (yMax - yMin) * 0.1;
+      yMin -= margin;
+      yMax += margin;
+    }
+
+    const toX = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+    const toY = (y) => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    // Grid
+    ctx.strokeStyle = grid;
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px Inter, sans-serif';
+    ctx.fillStyle = muted;
+    for (let i = 0; i <= 4; i++) {
+      const yVal = yMin + (i / 4) * (yMax - yMin);
+      const yy = toY(yVal);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + pw, yy); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(yVal, 3), pad.l - 6, yy + 3.5);
+    }
+    for (let i = 0; i <= 5; i++) {
+      const xVal = xMin + (i / 5) * (xMax - xMin);
+      const xx = toX(xVal);
+      ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, pad.t + ph); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(xVal, 2), xx, pad.t + ph + 15);
+    }
+
+    // Zero line
+    if (yMin < 0 && yMax > 0) {
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath(); ctx.moveTo(pad.l, toY(0)); ctx.lineTo(pad.l + pw, toY(0)); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // E.030 limit lines
+    if (opts.limitBand) {
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 1.4;
+      [opts.limitBand, -opts.limitBand].forEach((lv) => {
+        const yy = toY(lv);
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + pw, yy); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Series
+    for (const s of seriesList) {
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width || 2;
+      if (s.dash) ctx.setLineDash(s.dash);
+      ctx.beginPath();
+      s.pts.forEach((pt, idx) => {
+        const xx = toX(pt.x), yy = toY(pt.y);
+        if (idx === 0) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Current animation time cursor
+    if (opts.cursorX !== undefined && !opts.isPhase) {
+      const cx = toX(opts.cursorX);
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Hover point
+    if (opts.hoverPt) {
+      const hx = toX(opts.hoverPt.x), hy = toY(opts.hoverPt.y);
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // Legend
+    let lx = pad.l + 6;
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    for (const s of seriesList) {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(lx, 7, 12, 3);
+      ctx.fillStyle = text;
+      ctx.fillText(s.label, lx + 16, 12);
+      lx += ctx.measureText(s.label).width + 32;
+    }
+
+    // Axis labels
+    ctx.fillStyle = muted;
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(xLabel, pad.l + pw / 2, h - 5);
+    ctx.save();
+    ctx.translate(13, pad.t + ph / 2);
+    ctx.rotate(-PI / 2);
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+
+    canvas._plotMeta = { pad, pw, ph, xMin, xMax, yMin, yMax };
+  }
+
+  function dibujarTodasGraficas() {
+    if (!state.res) return;
+    const datos = state.res.datos;
+    const curT = datos[state.animIdx]?.t ?? 0;
+    const mode = state.activeChart;
+
+    let series = [], xLbl = 'Tiempo t [s]', yLbl = '', title = '', opts = { cursorX: curT };
+    if (mode === 'u') {
+      title = 'Desplazamiento Total u(t) = u_h(t) + u_f(t)';
+      yLbl = 'u [mm]';
+      series = [
+        { label: 'u(t) total', color: '#0284c7', width: 2.2, pts: datos.map((m) => ({ x: m.t, y: m.u * 1000 })) },
+        { label: 'u_f(t) forzado', color: '#0f766e', width: 1.5, dash: [5, 3], pts: datos.map((m) => ({ x: m.t, y: m.uf * 1000 })) },
+        { label: 'u_h(t) homogéneo', color: '#7c3aed', width: 1.4, dash: [2, 3], pts: datos.map((m) => ({ x: m.t, y: m.uh * 1000 })) }
+      ];
+    } else if (mode === 'v') {
+      title = 'Velocidad Total v(t) = v_h(t) + v_f(t)';
+      yLbl = 'v [m/s]';
+      series = [
+        { label: 'v(t) total', color: '#0f766e', width: 2.2, pts: datos.map((m) => ({ x: m.t, y: m.v })) },
+        { label: 'v_f(t) forzado', color: '#0284c7', width: 1.4, dash: [5, 3], pts: datos.map((m) => ({ x: m.t, y: m.vf })) }
+      ];
+    } else if (mode === 'a') {
+      title = 'Aceleración Total a(t) — con Saltos t⁻ / t⁺';
+      yLbl = 'a [m/s²]';
+      series = [
+        { label: 'a(t)', color: '#e11d48', width: 2, pts: datos.map((m) => ({ x: m.t, y: m.a })) }
+      ];
+    } else if (mode === 'F') {
+      title = 'Fuerza Excitadora por Tramos F(t)';
+      yLbl = 'F [kN]';
+      series = [
+        { label: 'F(t) [kN]', color: '#d97706', width: 2.2, pts: datos.map((m) => ({ x: m.t, y: m.F / 1000 })) }
+      ];
+    } else if (mode === 'deriva') {
+      title = 'Deriva de Entrepiso u(t)/h vs Límite E.030 (±0.007)';
+      yLbl = 'Deriva';
+      opts.limitBand = 0.007;
+      series = [
+        { label: 'Deriva u/h', color: '#0284c7', width: 2.1, pts: datos.map((m) => ({ x: m.t, y: m.deriva })) }
+      ];
+    } else if (mode === 'fase') {
+      title = 'Retrato de Fase: Velocidad v(t) vs Desplazamiento u(t)';
+      xLbl = 'Desplazamiento u [mm]';
+      yLbl = 'Velocidad v [m/s]';
+      opts.isPhase = true;
+      series = [
+        { label: 'Trayectoria (u, v)', color: '#7c3aed', width: 1.8, pts: datos.map((m) => ({ x: m.u * 1000, y: m.v })) }
+      ];
+    }
+
+    if (state.hoverIdx >= 0 && state.hoverIdx < datos.length && series.length > 0) {
+      opts.hoverPt = series[0].pts[state.hoverIdx];
+    }
+
+    $('chartTitle').textContent = title;
+    drawLinePlot($('mainChart'), series, xLbl, yLbl, opts);
+
+    // Secundarias
+    drawLinePlot($('forceChart'), [
+      { label: 'F(t) [kN]', color: '#d97706', width: 2, pts: datos.map((m) => ({ x: m.t, y: m.F / 1000 })) }
+    ], 'Tiempo t [s]', 'F [kN]', { cursorX: curT });
+
+    drawLinePlot($('accelChart'), [
+      { label: 'a(t) [m/s²]', color: '#e11d48', width: 1.9, pts: datos.map((m) => ({ x: m.t, y: m.a })) }
+    ], 'Tiempo t [s]', 'a [m/s²]', { cursorX: curT });
+  }
+
+  // ============================================================
+  // 7. ANIMACION DEL PORTICO 2D (CURVATURA HERMITE EXACTA)
+  // ============================================================
+  function dibujarPortico() {
+    if (!state.res) return;
+    const canvas = $('frameCanvas');
+    const { ctx, w, h } = prepCanvas(canvas);
+    const bg = themeColor('--canvas-bg');
+    const text = themeColor('--text');
+    const muted = themeColor('--muted');
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const m = state.res.datos[state.animIdx] || state.res.datos[0];
+    const uMaxAbs = Math.max(Math.abs(state.res.uMax.valor), 1e-6);
+    const maxPx = Math.min(w * 0.16, 48);
+    const dispPx = (m.u / uMaxAbs) * maxPx;
+
+    const baseY = h - 42;
+    const topY = 66;
+    const colH = baseY - topY;
+    const span = Math.min(w * 0.44, 170);
+    const cx = w * 0.5;
+    const xL = cx - span / 2;
+    const xR = cx + span / 2;
+
+    // Ground & fixed supports
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xL - 48, baseY); ctx.lineTo(xR + 48, baseY); ctx.stroke();
+    ctx.lineWidth = 1.2;
+    for (let x = xL - 42; x <= xR + 44; x += 10) {
+      ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x - 6, baseY + 9); ctx.stroke();
+    }
+
+    // Undeformed reference (dashed)
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = muted;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xL, baseY); ctx.lineTo(xL, topY);
+    ctx.lineTo(xR, topY); ctx.lineTo(xR, baseY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Deformed columns using exact fixed-fixed cubic Hermite shape: psi(xi) = 3*xi^2 - 2*xi^3
+    function drawCol(xBase) {
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const xi = i / steps;
+        const psi = 3 * xi * xi - 2 * xi * xi * xi;
+        const xx = xBase + dispPx * psi;
+        const yy = baseY - colH * xi;
+        if (i === 0) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    }
+    drawCol(xL);
+    drawCol(xR);
+
+    // Rigid beam + lumped mass
+    const beamL = xL + dispPx - 10;
+    const beamR = xR + dispPx + 10;
+    ctx.fillStyle = '#0f446b';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(beamL, topY - 12, beamR - beamL, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Viga Rígida · m = ${(state.params.m / 1000).toFixed(1)} t`, cx + dispPx, topY + 3);
+
+    // Dynamic force arrow F(t)
+    const Fmax = Math.max(...state.res.datos.map((d) => Math.abs(d.F)), 1);
+    if (Math.abs(m.F) > 1e-6) {
+      const fRatio = m.F / Fmax;
+      const arrowLen = Math.max(22, Math.abs(fRatio) * 56) * Math.sign(fRatio);
+      const ay = topY - 1;
+      const axStart = arrowLen > 0 ? beamL - arrowLen - 8 : beamR - arrowLen + 8;
+      const axEnd = arrowLen > 0 ? beamL - 6 : beamR + 6;
+      ctx.strokeStyle = '#e11d48';
+      ctx.fillStyle = '#e11d48';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(axStart, ay); ctx.lineTo(axEnd, ay); ctx.stroke();
+      const dir = Math.sign(axEnd - axStart);
+      ctx.beginPath();
+      ctx.moveTo(axEnd, ay);
+      ctx.lineTo(axEnd - 8 * dir, ay - 5);
+      ctx.lineTo(axEnd - 8 * dir, ay + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText(`F = ${(m.F / 1000).toFixed(1)} kN`, (axStart + axEnd) / 2, ay - 10);
+    }
+
+    // HUD Telemetry
+    ctx.fillStyle = text;
+    ctx.font = '11.5px Consolas, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`u(t) = ${(m.u * 1000).toFixed(3)} mm   v(t) = ${m.v.toFixed(4)} m/s`, 12, 20);
+    ctx.fillText(`a(t) = ${m.a.toFixed(3)} m/s²   deriva = ${(m.deriva * 1000).toFixed(3)} ‰`, 12, 36);
+    ctx.fillStyle = muted;
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`h = ${state.params.h} m | b×d = ${state.params.b}×${state.params.d} m`, w - 12, h - 10);
+
+    $('animTimeBadge').textContent = `t = ${m.t.toFixed(3)} s (${m.izquierda ? 't⁻' : 't⁺'})`;
+  }
+
+  function loopAnim(ts) {
+    if (state.playing && state.res && state.res.datos.length > 1) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dtReal = Math.min((ts - state.lastTs) / 1000, 0.08);
+      state.lastTs = ts;
+      const simDt = Math.max(state.conf.dt, 1e-4);
+      const stepAdvance = Math.max(1, Math.round((dtReal * state.speed) / simDt));
+      state.animIdx = (state.animIdx + stepAdvance) % state.res.datos.length;
+      $('timeSlider').value = String(state.animIdx);
+      dibujarPortico();
+      dibujarTodasGraficas();
+    } else {
+      state.lastTs = ts;
+    }
+    state.rafId = requestAnimationFrame(loopAnim);
+  }
+
+  // ============================================================
+  // 8. EXPORTACION CSV Y CODIGO C++17 EMBEBIDO
+  // ============================================================
+  function generarCSV() {
+    if (!state.res) return '';
+    const lines = ['t,limite,F,uh,uf,u,vh,vf,v,a,deriva'];
+    for (const m of state.res.datos) {
+      lines.push([
+        m.t.toFixed(8), m.izquierda ? 't-' : 't+',
+        m.F.toFixed(8), m.uh.toFixed(8), m.uf.toFixed(8), m.u.toFixed(8),
+        m.vh.toFixed(8), m.vf.toFixed(8), m.v.toFixed(8), m.a.toFixed(8), m.deriva.toFixed(8)
+      ].join(','));
+    }
+    return lines.join('\n');
+  }
+
+  function descargarCSV() {
+    const csv = generarCSV();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'resultados_portico_duhamel.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('CSV descargado (resultados_portico_duhamel.csv)');
+  }
+
+  function copiarTexto(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+    } else {
+      fallbackCopy(txt, msg);
+    }
+  }
+  function fallbackCopy(txt, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(msg);
+  }
+
+  const CODE_SNIPPETS = {
+    h: `#ifndef PORTICO_H
+#define PORTICO_H
+
+#include <string>
+#include <vector>
+#include <functional>
+
+constexpr double pi = 3.14159265358979323846;
+
+// Portico de un nivel: dos columnas identicas empotradas y viga rigida.
+struct ParametrosPortico {
+    double h, b, d, E, m, zeta, u0, v0;
+};
+
+struct PropiedadesDinamicas {
+    double I, k, wn, fn, Tn, ccr, c, lambda, wd, fd, Td, delta;
+};
+
+class Expresion {
+public:
+    explicit Expresion(const std::string& texto);
+    double evaluar(double t) const;
+    const std::string& texto() const;
+private:
+    std::string fuente;
+    std::function<double(double)> funcion;
+};
+
+struct Tramo { double inicio, fin; Expresion fuerza; };
+enum class Metodo { Trapecio, Simpson };
+struct Configuracion { double tf, dt; Metodo metodo; };
+struct Estado { double u, v; };
+struct Muestra {
+    double t, F, uh, uf, u, vh, vf, v, a, deriva;
+    bool izquierda; // limite izquierdo de un salto de carga
+};
+struct Pico { double valor, t; bool izquierda; };
+struct Resultados {
+    std::vector<Muestra> datos;
+    Pico uMax, vMax, aMax, derivaMax;
+};
+#endif`,
+    parser: `// Intérprete Matemático — Descenso Recursivo (PPP 2a ed. Cap. 6)
+Funcion expresion() {
+    Funcion a = termino();
+    while (true) {
+        if (tomar('+')) { Funcion b = termino(); a = [a,b](double t){ return finito(a(t)+b(t),"suma"); }; }
+        else if (tomar('-')) { Funcion b = termino(); a = [a,b](double t){ return finito(a(t)-b(t),"resta"); }; }
+        else return a;
+    }
+}
+Funcion potencia() {
+    Funcion a = primario();
+    if (tomar('^')) {
+        Funcion b = unario(); // asociacion a la derecha
+        return [a,b](double t){ return finito(pow(a(t), b(t)), "potencia"); };
+    }
+    return a;
+}`,
+    solver: `// Integral de Duhamel Incremental (sin desbordamiento exponencial)
+double e_full = exp(-d.lambda * h);
+double gA0 = F_a * e_full * cos(d.wd * t0), gB0 = F_a * e_full * sin(d.wd * t0);
+double gA1 = F_b * cos(d.wd * t1),          gB1 = F_b * sin(d.wd * t1);
+
+if (conf.metodo == Metodo::Trapecio) {
+    dA = 0.5 * h * (gA0 + gA1);
+    dB = 0.5 * h * (gB0 + gB1);
+} else { // Simpson 1/3
+    double tm = 0.5 * (t0 + t1), e_half = exp(-d.lambda * 0.5 * h);
+    double F_m = evaluar_fuerza_en(carga, tm, false);
+    dA = (h / 6.0) * (gA0 + 4.0 * F_m * e_half * cos(d.wd * tm) + gA1);
+    dB = (h / 6.0) * (gB0 + 4.0 * F_m * e_half * sin(d.wd * tm) + gB1);
+}
+A_tilde = e_full * A_tilde + dA;
+B_tilde = e_full * B_tilde + dB;
+double uf = (A_tilde * sin(d.wd * t) - B_tilde * cos(d.wd * t)) / (p.m * d.wd);
+double vf = (A_tilde * cos(d.wd * t) + B_tilde * sin(d.wd * t)) / p.m - d.lambda * uf;`
+  };
+
+  // ============================================================
+  // 9. EVENT LISTENERS E INICIALIZACION
+  // ============================================================
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'sim') {
+        dibujarTodasGraficas();
+        dibujarPortico();
+      }
+    });
+  });
+
+  document.querySelectorAll('.preset-chip').forEach((chip) => {
+    chip.addEventListener('click', () => cargarPreset(chip.dataset.preset));
+  });
+
+  document.querySelectorAll('#chartPills .chart-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#chartPills .chart-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      state.activeChart = pill.dataset.chart;
+      dibujarTodasGraficas();
+    });
+  });
+
+  document.querySelectorAll('[data-code]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-code]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      $('codeViewer').textContent = CODE_SNIPPETS[btn.dataset.code];
+    });
+  });
+
+  $('btnAddTramo').addEventListener('click', () => {
+    const cur = leerTramosUI();
+    const lastFin = cur.length > 0 ? cur[cur.length - 1].fin : 0;
+    cur.push({ inicio: lastFin, fin: +(lastFin + 0.5).toFixed(2), texto: '0' });
+    renderTramosUI(cur);
+  });
+
+  $('btnCalcular').addEventListener('click', () => {
+    recalcular();
+    showToast('Cálculo de Duhamel actualizado');
+  });
+
+  $('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    $('btnPlay').textContent = state.playing ? 'Pausar' : 'Reproducir';
+  });
+
+  $('btnResetAnim').addEventListener('click', () => {
+    state.animIdx = 0;
+    $('timeSlider').value = '0';
+    dibujarPortico();
+    dibujarTodasGraficas();
+  });
+
+  $('selSpeed').addEventListener('change', (e) => {
+    state.speed = parseFloat(e.target.value);
+  });
+
+  $('timeSlider').addEventListener('input', (e) => {
+    state.animIdx = parseInt(e.target.value, 10) || 0;
+    dibujarPortico();
+    dibujarTodasGraficas();
+  });
+
+  $('selTableFilter').addEventListener('change', actualizarTabla);
+  $('btnDownloadCSV').addEventListener('click', descargarCSV);
+  $('btnExportCSVTop').addEventListener('click', descargarCSV);
+  $('btnCopyCSV').addEventListener('click', () => copiarTexto(generarCSV(), 'Tabla CSV copiada al portapapeles'));
+  $('btnCopyCode').addEventListener('click', () => copiarTexto($('codeViewer').textContent, 'Código C++17 copiado'));
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  $('btnTheme').addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    $('btnTheme').textContent = isDark ? 'Modo Claro' : 'Modo Oscuro';
+    try { localStorage.setItem('portico_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    dibujarTodasGraficas();
+    dibujarPortico();
+  });
+
+  // Hover interactivo sobre la grafica principal
+  $('mainChart').addEventListener('mousemove', (ev) => {
+    if (!state.res || !ev.target._plotMeta || state.activeChart === 'fase') return;
+    const rect = ev.target.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    const { pad, pw, xMin, xMax } = ev.target._plotMeta;
+    const tHover = xMin + ((mx - pad.l) / pw) * (xMax - xMin);
+    if (tHover < xMin || tHover > xMax) return;
+    let best = 0, bestDist = Infinity;
+    state.res.datos.forEach((m, i) => {
+      const dist = Math.abs(m.t - tHover);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    });
+    state.hoverIdx = best;
+    const m = state.res.datos[best];
+    $('chartTooltip').innerHTML = `
+      <span><b>t</b> = ${m.t.toFixed(4)} s (${m.izquierda ? 't⁻' : 't⁺'})</span>
+      <span><b>F</b> = ${(m.F / 1000).toFixed(2)} kN</span>
+      <span><b>u</b> = ${(m.u * 1000).toFixed(3)} mm</span>
+      <span><b>v</b> = ${m.v.toFixed(4)} m/s</span>
+      <span><b>a</b> = ${m.a.toFixed(3)} m/s²</span>
+      <span><b>deriva</b> = ${(m.deriva * 1000).toFixed(3)} ‰</span>
+    `;
+    dibujarTodasGraficas();
+  });
+
+  $('mainChart').addEventListener('mouseleave', () => {
+    state.hoverIdx = -1;
+    dibujarTodasGraficas();
+  });
+
+  window.addEventListener('resize', () => {
+    dibujarTodasGraficas();
+    dibujarPortico();
+  });
+
+  // Init
+  try {
+    if (localStorage.getItem('portico_theme') === 'dark') {
+      document.body.classList.add('dark');
+      $('btnTheme').textContent = 'Modo Claro';
+    }
+  } catch (_) {}
+
+  $('codeViewer').textContent = CODE_SNIPPETS.h;
+  cargarPreset('pulso');
+  state.rafId = requestAnimationFrame(loopAnim);
+})();
+</script>
+</body>
+</html>
